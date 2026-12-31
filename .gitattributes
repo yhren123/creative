@@ -1,0 +1,8 @@
+# 批处理必须用 CRLF，否则 cmd 解析会错位（被 git 转成 LF 后启动会报一堆
+# "不是内部或外部命令"，且找不到 .venv\Scripts\pythonw.exe）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf

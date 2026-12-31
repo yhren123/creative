@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提醒助手 · 调用文档</title>
+<style>
+  :root{
+    --bg: #ffffff;
+    --bg-soft: #f7f8fa;
+    --bg-code: #f6f8fa;
+    --border: #e6e8eb;
+    --border-strong: #d8dbe0;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --text-faint: #8b949e;
+    --accent: #2563eb;
+    --accent-soft: #eef3ff;
+    --green: #1a7f37;
+    --green-soft: #eaf6ee;
+    --amber: #9a6700;
+    --amber-soft: #fff8e7;
+    --red: #cf222e;
+    --sidebar-w: 274px;
+    --radius: 8px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", "Source Han Sans SC",
+                 "Noto Sans CJK SC", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  code, pre, kbd, .mono{
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                 "Liberation Mono", "Courier New", monospace;
+  }
+
+  /* ---------- 侧边栏 ---------- */
+  .sidebar{
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    padding: 30px 18px 40px 26px;
+    background: var(--bg-soft);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 20;
+  }
+  .sidebar::-webkit-scrollbar{ width: 8px; }
+  .sidebar::-webkit-scrollbar-thumb{ background: #d5d9de; border-radius: 4px; }
+  .sidebar::-webkit-scrollbar-track{ background: transparent; }
+
+  .brand{
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .brand-dot{
+    width: 26px; height: 26px; flex: none;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    box-shadow: 0 2px 6px rgba(59,130,246,.32);
+    position: relative;
+  }
+  .brand-dot::after{
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 42%, #fff 2.6px, transparent 3px),
+      radial-gradient(circle at 50% 72%, #fff 4.4px, transparent 4.8px);
+    opacity: .95;
+  }
+  .brand-title{ font-size: 15px; font-weight: 650; letter-spacing: .2px; }
+  .brand-sub{ font-size: 12px; color: var(--text-faint); margin-bottom: 22px; }
+
+  .nav-label{
+    font-size: 11px; font-weight: 650; letter-spacing: .9px;
+    color: var(--text-faint); text-transform: uppercase;
+    margin: 0 0 8px 10px;
+  }
+  .nav{ list-style: none; margin: 0; padding: 0; }
+  .nav a{
+    display: block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--text-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    line-height: 1.5;
+    border-left: 2px solid transparent;
+    transition: background .14s, color .14s;
+  }
+  .nav a:hover{ background: #ebedf0; color: var(--text); }
+  .nav a.active{
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav .idx{ color: var(--text-faint); font-variant-numeric: tabular-nums; margin-right: 6px; font-size: 12px; }
+  .nav a.active .idx{ color: var(--accent); opacity: .75; }
+
+  .sidebar-foot{
+    margin-top: 26px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-faint); line-height: 1.7;
+  }
+
+  /* ---------- 主区域 ---------- */
+  .main{ margin-left: var(--sidebar-w); }
+  .wrap{ max-width: 860px; margin: 0 auto; padding: 52px 46px 120px; }
+
+  /* ---------- 头部 ---------- */
+  .doc-head{ padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
+  h1{
+    font-size: 30px; line-height: 1.3; margin: 0 0 12px;
+    font-weight: 700; letter-spacing: -.3px;
+  }
+  .lede{ margin: 0 0 18px; color: var(--text-soft); font-size: 15.5px; }
+  .pill-row{ display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  .pill b{ color: var(--text); font-weight: 600; }
+  .pill .dot{ width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+  /* ---------- 章节 ---------- */
+  section{ scroll-margin-top: 22px; margin-bottom: 46px; }
+  h2{
+    font-size: 21px; font-weight: 660; margin: 0 0 16px;
+    padding-top: 6px; letter-spacing: -.2px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h2 .num{
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 2px 7px;
+    letter-spacing: .3px;
+    flex: none;
+    position: relative; top: -2px;
+  }
+  h3{
+    font-size: 16.5px; font-weight: 650; margin: 26px 0 10px;
+    color: var(--text);
+  }
+  h3 .sub{ font-weight: 400; color: var(--text-faint); font-size: 14px; margin-left: 6px; }
+  p{ margin: 0 0 14px; }
+  a{ color: var(--accent); text-decoration: none; }
+  a:hover{ text-decoration: underline; }
+  strong{ font-weight: 640; }
+
+  /* ---------- 行内代码 ---------- */
+  code{
+    background: #f1f3f5;
+    border: 1px solid #e4e7ea;
+    border-radius: 5px;
+    padding: 1.5px 5px;
+    font-size: 13.2px;
+    color: #b3306b;
+    white-space: nowrap;
+  }
+  .cn-num{ font-variant-numeric: tabular-nums; }
+
+  /* ---------- 代码块 ---------- */
+  .code{
+    position: relative;
+    margin: 14px 0 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-code);
+    overflow: hidden;
+  }
+  .code-bar{
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px 7px 14px;
+    border-bottom: 1px solid var(--border);
+    background: #f0f2f4;
+  }
+  .code-lang{
+    font-size: 11.5px; font-weight: 650; letter-spacing: .7px;
+    text-transform: uppercase; color: var(--text-faint);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  .copy{
+    font: inherit;
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text-soft);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all .13s;
+    line-height: 1.5;
+  }
+  .copy:hover{ border-color: #b9c0c8; color: var(--text); background: #fafbfc; }
+  .copy.done{ color: var(--green); border-color: #a6d8b4; background: var(--green-soft); }
+  pre{
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.68;
+    color: #24292f;
+    tab-size: 2;
+  }
+  pre code{
+    background: none; border: 0; padding: 0;
+    color: inherit; font-size: inherit; white-space: pre;
+  }
+  pre::-webkit-scrollbar{ height: 8px; }
+  pre::-webkit-scrollbar-thumb{ background: #d5d9de; border-radius: 4px; }
+  /* 注释色 */
+  .c-cmt{ color: #6e7781; }
+  .c-str{ color: #0a3069; }
+  .c-kw{ color: #cf222e; }
+
+  /* ---------- 表格 ---------- */
+  .tbl-scroll{ overflow-x: auto; margin: 14px 0 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+  table{ width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+  thead th{
+    text-align: left;
+    font-weight: 640;
+    font-size: 12.5px;
+    letter-spacing: .3px;
+    color: var(--text-soft);
+    background: var(--bg-soft);
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  tbody td{
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  tbody tr:last-child td{ border-bottom: 0; }
+  tbody tr:hover{ background: #fafbfc; }
+  td:first-child{ white-space: nowrap; }
+  td code{ white-space: nowrap; }
+  .td-nowrap{ white-space: nowrap; }
+  .req-yes{ color: var(--red); font-weight: 600; font-size: 13px; }
+  .req-no{ color: var(--text-faint); font-size: 13px; }
+
+  /* 状态码徽标 */
+  .status{
+    display: inline-block;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+  }
+  .s-200{ color: var(--green); background: var(--green-soft); border-color: #bfe3c9; }
+  .s-400{ color: var(--amber); background: var(--amber-soft); border-color: #f0dfae; }
+  .s-404{ color: #8250df; background: #f6f1ff; border-color: #ded0ff; }
+  .s-413{ color: var(--red); background: #fff0f0; border-color: #f7c9c9; }
+
+  /* ---------- 提示块 ---------- */
+  .note{
+    margin: 16px 0 20px;
+    padding: 12px 16px 12px 15px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 14.2px;
+    color: #1e3a6b;
+  }
+  .note p{ margin: 0 0 8px; }
+  .note p:last-child{ margin-bottom: 0; }
+  .note .note-t{
+    display: block; font-weight: 660; font-size: 13px;
+    letter-spacing: .2px; margin-bottom: 3px; color: #1d4ed8;
+  }
+  .note.warn{ border-left-color: #d4a72c; background: var(--amber-soft); color: #6b4e00; }
+  .note.warn .note-t{ color: #8a6100; }
+  .note.danger{ border-left-color: #e5534b; background: #fff4f3; color: #7d1f1a; }
+  .note.danger .note-t{ color: #b42318; }
+  .note code{ background: #fff; border-color: #dbe4f5; color: #b3306b; }
+
+  blockquote{
+    margin: 16px 0;
+    padding: 2px 0 2px 16px;
+    border-left: 3px solid var(--border-strong);
+    color: var(--text-soft);
+    font-size: 14.5px;
+  }
+  blockquote p:last-child{ margin-bottom: 0; }
+
+  /* ---------- 特性卡 ---------- */
+  .cards{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 12px;
+    margin: 18px 0 22px;
+  }
+  .card{
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    background: #fff;
+  }
+  .card .card-t{
+    font-size: 13.5px; font-weight: 650; margin-bottom: 5px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card .card-t .ic{
+    width: 18px; height: 18px; border-radius: 5px; flex: none;
+    background: var(--accent-soft); color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .card .card-d{ font-size: 13px; color: var(--text-soft); line-height: 1.62; }
+  .card .card-d code{ font-size: 12px; }
+
+  /* 接口一览 */
+  .api-list{ display: grid; gap: 10px; margin: 16px 0 22px; }
+  .api-item{
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 15px;
+    background: #fff;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .14s, box-shadow .14s, transform .14s;
+  }
+  .api-item:hover{
+    border-color: #c3d4f7;
+    box-shadow: 0 2px 10px rgba(37,99,235,.07);
+    text-decoration: none;
+  }
+  .method{
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .4px;
+    padding: 3px 8px; border-radius: 5px; flex: none;
+    min-width: 52px; text-align: center;
+  }
+  .m-get{ color: #1a7f37; background: var(--green-soft); border: 1px solid #bfe3c9; }
+  .m-post{ color: #0969da; background: #eaf2ff; border: 1px solid #c3dcff; }
+  .api-item .path{
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+  }
+  .api-item .desc{ font-size: 13px; color: var(--text-faint); margin-left: auto; text-align: right; }
+
+  /* 列表 */
+  ul.clean{ margin: 12px 0 18px; padding-left: 20px; }
+  ul.clean li{ margin-bottom: 7px; }
+  ul.clean li::marker{ color: var(--text-faint); }
+
+  /* 分隔线 */
+  hr{ border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+  /* ---------- 页脚 ---------- */
+  .foot{
+    margin-top: 10px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--text-faint);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ---------- 移动端 ---------- */
+  .nav-toggle{ display: none; }
+
+  @media (max-width: 900px){
+    :root{ --sidebar-w: 0px; }
+    .sidebar{
+      width: 280px;
+      transform: translateX(-100%);
+      transition: transform .22s ease;
+      box-shadow: 0 0 24px rgba(0,0,0,.08);
+    }
+    body.nav-open .sidebar{ transform: translateX(0); }
+    .main{ margin-left: 0; }
+    .wrap{ padding: 26px 20px 90px; }
+    h1{ font-size: 24px; }
+    h2{ font-size: 19px; }
+    body{ font-size: 15px; }
+    .nav-toggle{
+      display: inline-flex; align-items: center; gap: 7px;
+      position: sticky; top: 0; z-index: 30;
+      width: 100%;
+      padding: 10px 18px;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(8px);
+      border: 0; border-bottom: 1px solid var(--border);
+      font: inherit; font-size: 13.5px; font-weight: 600;
+      color: var(--text-soft);
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-toggle .bars{ display: inline-flex; flex-direction: column; gap: 3px; }
+    .nav-toggle .bars i{ display: block; width: 15px; height: 2px; background: var(--text-soft); border-radius: 1px; }
+    .api-item{ flex-wrap: wrap; gap: 8px; }
+    .api-item .desc{ margin-left: 0; text-align: left; width: 100%; }
+  }
+
+  /* ---------- 打印 ---------- */
+  @media print{
+    .sidebar, .nav-toggle, .copy, .code-bar{ display: none !important; }
+    .main{ margin-left: 0; }
+    .wrap{ max-width: none; padding: 0; }
+    body{ font-size: 11pt; line-height: 1.6; }
+    .code{ break-inside: avoid; }
+    table{ break-inside: auto; }
+    tr, .card, .api-item, .note{ break-inside: avoid; }
+    section{ page-break-inside: auto; }
+    h2{ page-break-after: avoid; }
+    a{ color: var(--text); }
+    pre{ white-space: pre-wrap; word-break: break-word; }
+  }
+</style>
+</head>
+<body>
+
+<button class="nav-toggle" id="navToggle" aria-label="目录">
+  <span class="bars"><i></i><i></i><i></i></span>
+  目录
+</button>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-dot" aria-hidden="true"></div>
+    <div>
+      <div class="brand-title">提醒助手</div>
+    </div>
+  </div>
+  <div class="brand-sub">局域网推送 · 调用文档</div>
+
+  <div class="nav-label">目录</div>
+  <ul class="nav" id="navList">
+    <li><a href="#pre"><span class="idx">01</span>前置条件</a></li>
+    <li><a href="#cli"><span class="idx">02</span>方式一：命令行</a></li>
+    <li><a href="#http"><span class="idx">03</span>方式二：HTTP 接口</a></li>
+    <li><a href="#sdk"><span class="idx">04</span>各语言调用示例</a></li>
+    <li><a href="#seen"><span class="idx">05</span>对方会看到什么</a></li>
+    <li><a href="#config"><span class="idx">06</span>相关配置</a></li>
+    <li><a href="#trouble"><span class="idx">07</span>排错</a></li>
+    <li><a href="#limits"><span class="idx">08</span>已知限制</a></li>
+  </ul>
+
+  <div class="sidebar-foot">
+    同局域网内给开着「提醒助手」的桌宠<br>发消息 / 发文件
+  </div>
+</aside>
+
+<div class="main">
+<div class="wrap">
+
+  <header class="doc-head">
+    <h1>提醒助手 · 调用文档</h1>
+    <p class="lede">
+      给同局域网内开着「提醒助手」的桌宠发消息 / 发文件。有两种用法：<strong>直接用命令行</strong>（<code>send.py</code>，最省事），或者<strong>调 HTTP 接口</strong>（用你自己的程序、脚本、自动化流程去调）。
+    </p>
+    <div class="pill-row">
+      <span class="pill"><span class="dot"></span>默认端口 <b>8765</b></span>
+      <span class="pill">协议 <b>HTTP/1.1</b></span>
+      <span class="pill">单请求上限 <b>50MB</b></span>
+      <span class="pill">正文保留 <b>500 字</b></span>
+      <span class="pill">Python <b>3.8+</b></span>
+    </div>
+  </header>
+
+  <!-- ============ 01 ============ -->
+  <section id="pre">
+    <h2><span class="num">01</span>前置条件</h2>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th style="width:26%">条件</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>同一局域网</strong></td>
+            <td>两台机器在同一个网段，能互相 ping 通</td>
+          </tr>
+          <tr>
+            <td><strong>对方已开启</strong></td>
+            <td>托盘「设置…」→「拓展」→ 打开「提醒助手」，开关变蓝即正在监听</td>
+          </tr>
+          <tr>
+            <td><strong>防火墙放行</strong></td>
+            <td>对方第一次开启时 Windows 会弹防火墙提示，必须选「允许」</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>对方开启后，「拓展」页会显示自己的接收地址，形如 <code>192.168.10.40:8765</code>。<strong>这就是你调用时要用到的地址</strong>，端口默认 <code>8765</code>。</p>
+
+    <div class="note">
+      <span class="note-t">只想先看看效果？</span>
+      <p>直接跑图形测试台，不用敲命令：</p>
+      <div class="code" style="margin-bottom:2px">
+        <div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button">复制</button></div>
+        <pre><code>python 测试推送.py</code></pre>
+      </div>
+      <p>界面上填目标地址、我的名字、消息内容，可选附件，点「发送消息 / 发送文件」即可；还有「探测在线」和「连发 3 条」用来验证通知排队。</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section id="cli">
+    <h2><span class="num">02</span>方式一：命令行 <code style="font-size:15px">send.py</code></h2>
+
+    <p>只需要 Python（3.8+），不用装 PySide6，也不用装桌宠，单个文件拷到任何机器都能跑。</p>
+
+    <h3>语法</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button">复制</button></div>
+      <pre><code>python send.py --to &lt;IP[:端口]&gt; [消息内容] [--file 文件路径] [--from 发送者名字] [--ping]</code></pre>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th style="width:14%">参数</th><th style="width:10%">必填</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--to</code></td>
+            <td><span class="req-yes">是</span></td>
+            <td>对方 IP，可带端口：<code>192.168.1.5</code> 或 <code>192.168.1.5:8765</code></td>
+          </tr>
+          <tr>
+            <td>消息内容</td>
+            <td><span class="req-no">否</span></td>
+            <td>位置参数，直接写在最后；<code>--file</code> 时作为文件的说明文字</td>
+          </tr>
+          <tr>
+            <td><code>--file</code></td>
+            <td><span class="req-no">否</span></td>
+            <td>要发送的文件路径，上限 50MB</td>
+          </tr>
+          <tr>
+            <td><code>--from</code></td>
+            <td><span class="req-no">否</span></td>
+            <td>发送者名字，决定对方气泡里显示「谁发来的」；不填则读同目录 <code>config.json</code> 里设置面板填的「我的名字」，都没有就用计算机名</td>
+          </tr>
+          <tr>
+            <td><code>--ping</code></td>
+            <td><span class="req-no">否</span></td>
+            <td>只探测对方是否在线，不发内容</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>示例</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button">复制</button></div>
+      <pre><code><span class="c-cmt"># 1. 先确认对方在线</span>
+python send.py --to 192.168.1.5 --ping
+<span class="c-cmt"># 在线：小王的电脑（192.168.1.5）</span>
+
+<span class="c-cmt"># 2. 发一条消息</span>
+python send.py --to 192.168.1.5 "开会了，快点过来"
+<span class="c-cmt"># 已发送到 192.168.1.5：消息“开会了，快点过来”</span>
+
+<span class="c-cmt"># 3. 只发文件</span>
+python send.py --to 192.168.1.5 --file 季度报表.xlsx
+<span class="c-cmt"># 已发送到 192.168.1.5：文件 季度报表.xlsx（128KB）</span>
+
+<span class="c-cmt"># 4. 文件 + 说明</span>
+python send.py --to 192.168.1.5 --file 季度报表.xlsx "看下这个"
+
+<span class="c-cmt"># 5. 指定发送者名字</span>
+python send.py --to 192.168.1.5 --from "财务小张" "报销单签一下"</code></pre>
+    </div>
+
+    <p>文件 + 说明会拆成两条请求：先传文件，再发消息，对方会先后弹出两张通知卡，点完「确认」看下一条，不会互相顶掉。</p>
+
+    <h3>退出码</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:14%">码</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status s-200">0</span></td><td>成功</td></tr>
+          <tr><td><span class="status s-400">1</span></td><td>发送失败（连不上 / 对方拒收）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>失败时会直接打印原因，例如：</p>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">输出</span><button class="copy" type="button">复制</button></div>
+      <pre><code>发送失败：[WinError 10061] 由于目标计算机积极拒绝，无法连接。</code></pre>
+    </div>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section id="http">
+    <h2><span class="num">03</span>方式二：HTTP 接口</h2>
+
+    <p>服务端是一个极简 HTTP 服务，端口默认 <code>8765</code>，<code>protocol_version = HTTP/1.1</code>。</p>
+
+    <h3>通用约定</h3>
+    <ul class="clean">
+      <li><strong>无需鉴权</strong>，同一局域网内知道 IP + 端口即可发送</li>
+      <li>请求体统一 UTF-8</li>
+      <li>响应一律是 JSON</li>
+      <li>单个请求体上限 <strong>50MB</strong>，超出直接 413</li>
+      <li>中文（发送者名、文件名）出现在 <strong>HTTP 头里时必须 UTF-8 百分号编码</strong>，否则可能乱码或请求失败</li>
+    </ul>
+
+    <h3>接口一览</h3>
+    <div class="api-list">
+      <a class="api-item" href="#api-ping">
+        <span class="method m-get">GET</span>
+        <span class="path">/api/ping</span>
+        <span class="desc">探测是否在线</span>
+      </a>
+      <a class="api-item" href="#api-message">
+        <span class="method m-post">POST</span>
+        <span class="path">/api/message</span>
+        <span class="desc">发一条文字消息</span>
+      </a>
+      <a class="api-item" href="#api-file">
+        <span class="method m-post">POST</span>
+        <span class="path">/api/file</span>
+        <span class="desc">发一个文件（原始字节）</span>
+      </a>
+    </div>
+
+    <hr>
+
+    <!-- ping -->
+    <h3 id="api-ping">1. 探测在线 <code>GET /api/ping</code></h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">http</span><button class="copy" type="button">复制</button></div>
+      <pre><code>GET /api/ping HTTP/1.1</code></pre>
+    </div>
+    <p>响应 <span class="status s-200">200</span>：</p>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button">复制</button></div>
+      <pre><code>{"app": "dafeiyu-pet", "name": "文档测试机"}</code></pre>
+    </div>
+    <p><code>name</code> 是对方的设备名（取自系统计算机名，或 <code>config.json</code> 里的 <code>device_name</code>）。</p>
+
+    <hr>
+
+    <!-- message -->
+    <h3 id="api-message">2. 发消息 <code>POST /api/message</code></h3>
+
+    <p><strong>请求头</strong></p>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:22%">头</th><th style="width:12%">必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>Content-Type</code></td>
+            <td><span class="req-yes">是</span></td>
+            <td><code>application/json; charset=utf-8</code></td>
+          </tr>
+          <tr>
+            <td><code>X-From</code></td>
+            <td><span class="req-no">否</span></td>
+            <td>发送者名字，<strong>需百分号编码</strong>；请求体里没写 <code>from</code> 时用它，都没有则显示「局域网好友」</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>请求体</strong></p>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button">复制</button></div>
+      <pre><code>{"from": "小王的电脑", "text": "开会了，快点过来"}</code></pre>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:18%">字段</th><th style="width:12%">必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>text</code></td>
+            <td><span class="req-yes">是</span></td>
+            <td>消息正文，服务端最多保留 <strong>500 字</strong>，超出截断</td>
+          </tr>
+          <tr>
+            <td><code>from</code></td>
+            <td><span class="req-no">否</span></td>
+            <td>发送者名字，优先级高于 <code>X-From</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>响应</strong></p>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button">复制</button></div>
+      <pre><code>{"ok": true}</code></pre>
+    </div>
+
+    <hr>
+
+    <!-- file -->
+    <h3 id="api-file">3. 发文件 <code>POST /api/file</code></h3>
+
+    <p><strong>请求头</strong></p>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:22%">头</th><th style="width:12%">必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>Content-Type</code></td>
+            <td><span class="req-yes">是</span></td>
+            <td><code>application/octet-stream</code></td>
+          </tr>
+          <tr>
+            <td><code>X-Filename</code></td>
+            <td><span class="req-yes">是</span></td>
+            <td>文件名，<strong>需百分号编码</strong>（<code>报表.xlsx</code> → <code>%E6%8A%A5%E8%A1%A8.xlsx</code>）</td>
+          </tr>
+          <tr>
+            <td><code>X-From</code></td>
+            <td><span class="req-no">否</span></td>
+            <td>发送者名字，同样需百分号编码</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>请求体</strong>：文件的原始二进制字节，不做任何包装。</p>
+
+    <p><strong>响应</strong></p>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button">复制</button></div>
+      <pre><code>{"ok": true, "saved": "报表.xlsx"}</code></pre>
+    </div>
+
+    <p><code>saved</code> 是实际落盘的文件名 —— 如果对方 <code>received/</code> 里已有同名文件，会自动变成 <code>报表 (1).xlsx</code>、<code>报表 (2).xlsx</code>。</p>
+    <p>服务端会过滤文件名里的路径符号和 <code>&lt;&gt;:"|?*</code>，只保留文件名本身，不会写到接收目录之外。</p>
+
+    <hr>
+
+    <h3>状态码</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:12%">码</th><th style="width:44%">场景</th><th>响应体</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status s-200">200</span></td><td>成功</td><td><code>{"ok": true}</code></td></tr>
+          <tr><td><span class="status s-400">400</span></td><td>请求体为空 / JSON 解析失败 / <code>text</code> 为空</td><td><code>{"ok": false, "error": "..."}</code></td></tr>
+          <tr><td><span class="status s-404">404</span></td><td>路径不存在</td><td><code>{"ok": false, "error": "not found"}</code></td></tr>
+          <tr><td><span class="status s-413">413</span></td><td>请求体超过 50MB</td><td><code>{"ok": false, "error": "too large"}</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section id="sdk">
+    <h2><span class="num">04</span>各语言调用示例</h2>
+    <p>以下示例均已实际跑通（服务端为 <code>reminder.py</code>）。</p>
+
+    <h3>Python（requests）</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">python</span><button class="copy" type="button">复制</button></div>
+      <pre><code>import requests
+from urllib.parse import quote
+
+BASE = "http://192.168.1.5:8765"
+<span class="c-cmt"># 关键：绕开系统代理，否则开着 Clash 之类时请求会被代理劫走</span>
+s = requests.Session()
+s.trust_env = False
+
+<span class="c-cmt"># 在线探测</span>
+print(s.get(f"{BASE}/api/ping", timeout=5).json())
+
+<span class="c-cmt"># 发消息</span>
+s.post(f"{BASE}/api/message", json={"from": "财务小张", "text": "开会了"}, timeout=5)
+
+<span class="c-cmt"># 发文件</span>
+with open(r"D:\报表.xlsx", "rb") as f:
+    s.post(f"{BASE}/api/file", data=f.read(), timeout=30,
+           headers={"Content-Type": "application/octet-stream",
+                    "X-Filename": quote("报表.xlsx"),
+                    "X-From": quote("财务小张")})</code></pre>
+    </div>
+
+    <h3>Python（标准库，零依赖）</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">python</span><button class="copy" type="button">复制</button></div>
+      <pre><code>import json, urllib.request
+from urllib.parse import quote
+
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  <span class="c-cmt"># 不走代理</span>
+body = json.dumps({"from": "财务小张", "text": "开会了"}, ensure_ascii=False).encode()
+req = urllib.request.Request("http://192.168.1.5:8765/api/message", data=body,
+                             headers={"Content-Type": "application/json; charset=utf-8"})
+print(opener.open(req, timeout=5).read().decode())</code></pre>
+    </div>
+
+    <h3>PowerShell</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">powershell</span><button class="copy" type="button">复制</button></div>
+      <pre><code>$body = [Text.Encoding]::UTF8.GetBytes('{"from":"财务小张","text":"开会了"}')
+Invoke-RestMethod -Uri "http://192.168.1.5:8765/api/message" -Method Post `
+  -Body $body -ContentType "application/json; charset=utf-8"</code></pre>
+    </div>
+    <div class="note warn">
+      <span class="note-t">注意</span>
+      <p>直接用字符串赋给 <code>-Body</code> 在中文环境下会乱码，务必先转成 UTF-8 字节。</p>
+    </div>
+
+    <h3>curl</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button">复制</button></div>
+      <pre><code>curl -X POST http://192.168.1.5:8765/api/message \
+  -H "Content-Type: application/json; charset=utf-8" \
+  --noproxy '*' \
+  -d '{"from":"财务小张","text":"开会了"}'</code></pre>
+    </div>
+    <p>发文件：</p>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button">复制</button></div>
+      <pre><code>curl -X POST http://192.168.1.5:8765/api/file \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Filename: %E6%8A%A5%E8%A1%A8.xlsx" \
+  -H "X-From: %E8%B4%A2%E5%8A%A1%E5%B0%8F%E5%BC%A0" \
+  --noproxy '*' \
+  --data-binary @报表.xlsx</code></pre>
+    </div>
+
+    <h3>Node.js（fetch，18+）</h3>
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">javascript</span><button class="copy" type="button">复制</button></div>
+      <pre><code>import fs from "node:fs/promises";
+
+const BASE = "http://192.168.1.5:8765";
+
+await fetch(`${BASE}/api/message`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json; charset=utf-8" },
+  body: JSON.stringify({ from: "财务小张", text: "开会了" }),
+});
+
+const data = await fs.readFile("D:/报表.xlsx");
+await fetch(`${BASE}/api/file`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/octet-stream",
+    "X-Filename": encodeURIComponent("报表.xlsx"),
+  },
+  body: data,
+});</code></pre>
+    </div>
+
+    <div class="note danger">
+      <span class="note-t">浏览器里跑不通</span>
+      <p>直接 <code>fetch</code> 会被 CORS 拦（服务端没有开跨域头）。需要走浏览器的话，用一个自己的后端转发，或者告诉作者，给服务端加 CORS。</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section id="seen">
+    <h2><span class="num">05</span>对方会看到什么</h2>
+
+    <p>收到消息 / 文件后，桌宠会蹦一下、停止走动，并在左上方浮出一张<strong>通知卡片</strong>：</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-t"><span class="ic">抬</span>抬头</div>
+        <div class="card-d">蓝色「新通知」徽标 + <code>来自：&lt;你的名字&gt;</code> + 当前时间</div>
+      </div>
+      <div class="card">
+        <div class="card-t"><span class="ic">文</span>正文</div>
+        <div class="card-d">消息内容，或「主人，收到一份新发来的文件…」</div>
+      </div>
+      <div class="card">
+        <div class="card-t"><span class="ic">件</span>附件（仅文件）</div>
+        <div class="card-d">扩展名徽标 + 文件名 + 大小 + 「打开文件夹」按钮 —— 点了会在资源管理器里<strong>直接选中这个文件</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><span class="ic">确</span>确认按钮</div>
+        <div class="card-d"><strong>卡片不会自动消失</strong>，点掉它才会收起（多条同时到达时排队逐条显示）</div>
+      </div>
+    </div>
+
+    <p>文件保存在桌宠程序目录下的 <code>received/</code> 文件夹。</p>
+  </section>
+
+  <!-- ============ 06 ============ -->
+  <section id="config">
+    <h2><span class="num">06</span>相关配置（<code style="font-size:15px">config.json</code>）</h2>
+
+    <div class="code">
+      <div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button">复制</button></div>
+      <pre><code>{
+  "reminder_port": 8765,
+  "device_name": "",
+  "extensions": { "reminder": true }
+}</code></pre>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:30%">字段</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>reminder_port</code></td>
+            <td>监听端口，默认 8765。改完需要重启桌宠（或关掉再开一次提醒助手）</td>
+          </tr>
+          <tr>
+            <td><code>device_name</code></td>
+            <td><strong>我的名字</strong>，在设置「拓展」页里填。<code>send.py</code> 不带 <code>--from</code> 时默认用它；别人 <code>--ping</code> 你时看到的也是这个名字。留空则用系统计算机名</td>
+          </tr>
+          <tr>
+            <td><code>extensions.reminder</code></td>
+            <td>是否开机自动开启提醒助手</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="note-t">改端口后</span>
+      <p>记得同步告诉发送方，<code>send.py</code> 支持 <code>--to IP:端口</code>。</p>
+    </div>
+  </section>
+
+  <!-- ============ 07 ============ -->
+  <section id="trouble">
+    <h2><span class="num">07</span>排错</h2>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th style="width:44%">现象</th><th>原因 / 处理</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>[WinError 10061] 目标计算机积极拒绝</code></td>
+            <td>对方没开提醒助手，或端口不对，或防火墙拦了</td>
+          </tr>
+          <tr>
+            <td>请求超时</td>
+            <td>IP 不通（不在同一局域网 / 输了外网 IP）、对方机器休眠</td>
+          </tr>
+          <tr>
+            <td>返回 502 或莫名其妙的网关错误</td>
+            <td>系统代理劫持了局域网请求。<code>send.py</code> 已内置绕过；自己写代码时务必禁用代理（见上面各语言示例）</td>
+          </tr>
+          <tr>
+            <td>发送成功但对方没反应</td>
+            <td>对方桌宠被托盘「隐藏」了（隐藏时不冒泡）；或上一张通知还没点「确认」，新的在排队</td>
+          </tr>
+          <tr>
+            <td>中文文件名变问号</td>
+            <td><code>X-Filename</code> 没做 UTF-8 百分号编码</td>
+          </tr>
+          <tr>
+            <td>收到 413</td>
+            <td>文件超过 50MB，请分卷或换方式传</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 08 ============ -->
+  <section id="limits">
+    <h2><span class="num">08</span>已知限制</h2>
+
+    <ul class="clean">
+      <li><strong>无鉴权</strong>：同一局域网内任何知道 IP 和端口的人都能给你发消息。适合可信内网，不建议暴露到公网。</li>
+      <li><strong>单文件 50MB</strong>：超过直接拒收，没有断点续传。</li>
+      <li><strong>无送达确认</strong>：HTTP 200 表示对方服务端已接收并写盘，但不保证用户看见（可能正好被隐藏）。</li>
+      <li><strong>明文传输</strong>：HTTP 而非 HTTPS，内容在同网段可被抓包。</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <span>提醒助手 · 调用文档</span>
+    <span>离线单文件版 · 无外部依赖</span>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 复制按钮 ---------- */
+  document.querySelectorAll(".copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var box = btn.closest(".code");
+      var codeEl = box ? box.querySelector("pre code") : null;
+      if (!codeEl) return;
+      var text = codeEl.textContent;
+      var done = function(){
+        var old = btn.textContent;
+        btn.textContent = "已复制";
+        btn.classList.add("done");
+        setTimeout(function(){
+          btn.textContent = old;
+          btn.classList.remove("done");
+        }, 1400);
+      };
+      var fallback = function(){
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch(e){ }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  /* ---------- 目录高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#navList a"));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute("href").slice(1);
+    var sec = document.getElementById(id);
+    if (sec) map[id] = a;
+  });
+
+  var targets = Object.keys(map).map(function(id){ return document.getElementById(id); });
+
+  function setActive(id){
+    links.forEach(function(a){ a.classList.remove("active"); });
+    if (map[id]) map[id].classList.add("active");
+  }
+
+  if ("IntersectionObserver" in window) {
+    var visible = {};
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        visible[en.target.id] = en.isIntersecting ? en.intersectionRatio : 0;
+      });
+      var best = null, bestVal = 0;
+      targets.forEach(function(t){
+        var v = visible[t.id] || 0;
+        if (v > bestVal) { bestVal = v; best = t.id; }
+      });
+      /* 兜底：滚动到底部时高亮最后一节 */
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 40) {
+        best = targets[targets.length - 1].id;
+      }
+      if (best) setActive(best);
+    }, { rootMargin: "-8% 0px -55% 0px", threshold: [0, .25, .5, 1] });
+    targets.forEach(function(t){ io.observe(t); });
+
+    window.addEventListener("scroll", function(){
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 40) {
+        setActive(targets[targets.length - 1].id);
+      }
+    }, { passive: true });
+  }
+
+  /* ---------- 移动端目录 ---------- */
+  var toggle = document.getElementById("navToggle");
+  if (toggle) {
+    toggle.addEventListener("click", function(){
+      document.body.classList.toggle("nav-open");
+    });
+    links.forEach(function(a){
+      a.addEventListener("click", function(){
+        document.body.classList.remove("nav-open");
+      });
+    });
+    document.addEventListener("click", function(e){
+      if (document.body.classList.contains("nav-open") &&
+          !e.target.closest(".sidebar") &&
+          !e.target.closest("#navToggle")) {
+        document.body.classList.remove("nav-open");
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

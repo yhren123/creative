@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Ciallo~ Live2D</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: transparent;
+  }
+  canvas { display: block; width: 100%; height: 100%; background: transparent; }
+</style>
+</head>
+<body>
+<script src="vendor/qwebchannel.js"></script>
+<script src="vendor/live2dcubismcore.min.js"></script>
+<script src="vendor/live2d-runtime.js"></script>
+<script>
+(function () {
+  "use strict";
+  var bridge = null;
+  var app = null;
+  var model = null;
+  var talking = false;
+  var mouth = 0;
+  var mouthT = 0;
+  var focusTarget = { x: 0, y: 0 };
+  var headTarget = { x: 0, y: 0, z: 0 };
+  var ready = false;
+  var resizeTimer = 0;
+  var disposed = false;
+
+  function log(msg) {
+    try { if (bridge && bridge.logMessage) bridge.logMessage(String(msg)); } catch (e) {}
+  }
+  function fail(msg) {
+    try { if (bridge && bridge.error) bridge.error(String(msg)); } catch (e) {}
+  }
+
+  function connectBridge(done) {
+    // 没有 WebChannel（比如浏览器里直接打开调试）也要能跑
+    if (typeof QWebChannel === "undefined" || !window.qt || !window.qt.webChannelTransport) {
+      done();
+      return;
+    }
+    new QWebChannel(window.qt.webChannelTransport, function (channel) {
+      bridge = channel.objects.l2dBridge || null;
+      done();
+    });
+  }
+
+  function boot() {
+    connectBridge(function () {
+      try { init(); } catch (e) { fail("初始化失败: " + (e && e.message ? e.message : e)); }
+    });
+  }
+
+  function setMouth(v) {
+    if (!model || !model.internalModel) return;
+    var im = model.internalModel;
+    var ids = (im.motionManager && im.motionManager.lipSyncIds) || ["ParamMouthOpenY"];
+    var core = im.coreModel;
+    if (!core) return;
+    for (var i = 0; i < ids.length; i++) {
+      try { core.setParameterValueById(ids[i], v, 1); } catch (e) {}
+    }
+  }
+
+  // 钩住内部模型的 beforeModelUpdate：在 motion/物理都算完之后、draw 之前改嘴/头部朝向
+  function hookMouth(im) {
+    if (!im || im.__mouthHooked) return;
+    im.__mouthHooked = true;
+    im.on("beforeModelUpdate", function () {
+      var core = im.coreModel;
+      if (!core || !core.setParameterValueById) return;
+      if (talking) {
+        mouthT += 1 / 60;
+        var v = 0.22 + 0.38 * Math.abs(Math.sin(mouthT * 11.0)) + 0.12 * Math.sin(mouthT * 4.3);
+        setMouth(v);
+      }
+    });
+  }
+
+  // 绕开框架的 updateFocus（它写的是 ParamAngleX = ±30，但模型里 ParamAngleX 实际是「角度 X 转用」的）
+  // 直接在每次 draw 前，把核心模型 parameters.values 里的朝向参数改成我们要的值
+  function applyGaze(im) {
+    var core = im.coreModel;
+    var raw = core && core.getModel && core.getModel();
+    var vals = raw && raw.parameters && raw.parameters.values;
+    if (!vals) return;
+    var p = headTarget;
+    // 参数名来自模型 cdi3：ParamAngleX/Y/Z 是头部转角，ParamBodyAngleX 身体，ParamEyeBall* 视线
+    var map = {
+      "ParamAngleX": p.x * 26, "ParamAngleY": p.y * 18, "ParamAngleZ": p.x * p.y * -14,
+      "ParamBodyAngleX": p.x * 8,
+      "ParamEyeBallX": p.x, "ParamEyeBallY": p.y,
+      "ParamEyeBallLX": p.x, "ParamEyeBallLY": p.y,
+      "ParamEyeBallRX": p.x, "ParamEyeBallRY": p.y
+    };
+    for (var id in map) {
+      var idx = core.getParameterIndex(id);
+      if (typeof idx === "number" && idx >= 0) vals[idx] = map[id];
+    }
+  }
+
+  function hookFocus(im) {
+    if (!im || im.__focusHooked) return;
+    im.__focusHooked = true;
+    // updateFocus 之后是 breathe / pose / update；把覆盖放到 update 包装里、原 update 之后
+    if (typeof im.update === "function") {
+      var origUpdate = im.update.bind(im);
+      im.update = function (dt, now) {
+        origUpdate(dt, now);
+        try { applyGaze(im); } catch (e) {}
+      };
+    }
+  }
+
+  function setParam(core, id, value) {
+    var idx = core.getParameterIndex ? core.getParameterIndex(id) : -1;
+    if (typeof idx === "number" && idx >= 0) {
+      core.setParameterValueByIndex(idx, value);
+    }
+  }
+
+  function fit() {
+    if (!app || !model) return;
+    var w = Math.max(1, window.innerWidth);
+    var h = Math.max(1, window.innerHeight);
+    app.renderer.resize(w, h);
+    // 模型高度撑满视口（整体略微下移，顶部发丝不贴边），水平居中、底部贴边
+    var iw = model.internalModel && model.internalModel.width || 1;
+    var ih = model.internalModel && model.internalModel.height || 1;
+    var s = Math.min(w / iw, h / ih);
+    model.scale.set(s);
+    model.position.set(w / 2 - iw * s / 2, h - ih * s + h * 0.06);
+  }
+
+  function init() {
+    var live = window.PIXI && window.PIXI.live2d;
+    if (!live || !live.Live2DModel) { fail("Live2D 运行时未加载"); return; }
+    // 有些 cubism core 发行版没有 Memory 模块，框架 startUp 会因此失败；标准核心的模型根本用不到它
+    var core = window.Live2DCubismCore;
+    if (core && !core.Memory) {
+      core.Memory = { initializeAmountOfMemory: function () {} };
+    }
+    app = new PIXI.Application({ width: window.innerWidth, height: window.innerHeight, backgroundAlpha: 0, antialias: true, preserveDrawingBuffer: false });
+    app.view.style.width = "100%";
+    app.view.style.height = "100%";
+    document.body.appendChild(app.view);
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(fit, 60);
+    });
+    window.l2d.__app = app;
+    if (bridge) { bridge.logMessage && bridge.logMessage("pixi ready: " + PIXI.VERSION); }
+  }
+
+  window.l2d = {
+    load: function (cfg) {
+      if (!window.PIXI || !window.PIXI.live2d) { fail("Live2D 运行时未加载"); return; }
+      var Live2DModel = window.PIXI.live2d.Live2DModel;
+      // 设置 JSON 由 Python 读好后传进来，转成 blob: 同源地址再交给 PIXI
+      var blob = new Blob([JSON.stringify(cfg.settings)], { type: "application/json" });
+      var modelUrl = URL.createObjectURL(blob);
+      Live2DModel.from(modelUrl, { autoInteract: false }).then(function (m) {
+        model = m;
+        app.stage.addChild(m);
+        if (m.internalModel) {
+          hookMouth(m.internalModel);
+          hookFocus(m.internalModel);
+        }
+        fit();
+        m.on("ready", function () { fit(); });
+        ready = true;
+        var info = { motions: [], expressions: [], groups: {} };
+        try {
+          var mm = m.internalModel.motionManager;
+          var defs = (mm && mm.definitions) || {};
+          Object.keys(defs).forEach(function (g) { info.groups[g] = defs[g].length; info.motions.push(g); });
+          var exps = m.internalModel.settings && m.internalModel.settings.expressions || [];
+          exps.forEach(function (e) { info.expressions.push(e.Name); });
+        } catch (e) { log("inspect failed: " + e); }
+        if (bridge && bridge.ready) {
+          try { bridge.ready(JSON.stringify(info)); } catch (e) {}
+        }
+        log("model ready: " + cfg.label);
+      }).catch(function (e) {
+        fail("模型加载失败: " + (e && e.message ? e.message : e));
+      }).finally(function () { URL.revokeObjectURL(modelUrl); });
+    },
+    motion: function (group, index) {
+      if (!ready || !model) return;
+      try { model.motion(group, index || 0, 2); } catch (e) { log("motion failed: " + e); }
+    },
+    expression: function (name) {
+      if (!ready || !model) return;
+      try { model.expression(name); } catch (e) { log("expression failed: " + e); }
+    },
+    talk: function (on) {
+      talking = !!on;
+      if (!talking) { mouthT = 0; }
+    },
+    focus: function (x, y) {
+      focusTarget.x = Math.max(-1, Math.min(1, Number(x) || 0));
+      focusTarget.y = Math.max(-1, Math.min(1, Number(y) || 0));
+      headTarget.x += (focusTarget.x - headTarget.x) * 0.25;
+      headTarget.y += (focusTarget.y - headTarget.y) * 0.25;
+      if (ready && model && model.focus) {
+        try { model.focus(focusTarget.x, focusTarget.y); } catch (e) {}
+      }
+    },
+    mirror: function (flip) {
+      if (!app || !app.stage) return;
+      var w = app.screen.width;
+      app.stage.scale.x = flip ? -1 : 1;
+      app.stage.x = flip ? w : 0;
+    },
+    __model: function () { return model; },
+    __focus: function () {
+      var fc = model && model.internalModel && model.internalModel.focusController;
+      return fc ? { x: fc.x, y: fc.y, tx: fc.targetX, ty: fc.targetY } : null;
+    },
+    __head: function () { return { focus: focusTarget, head: headTarget }; },
+    __param: function (id) {
+      try { return model.internalModel.coreModel.getParameterValueById(id); } catch (e) { return null; }
+    },
+    dispose: function () {
+      if (disposed) return;
+      disposed = true;
+      try { if (model) { model.destroy({ children: true, texture: true, baseTexture: true }); model = null; } } catch (e) {}
+      try { app && app.destroy(true, { children: true }); } catch (e) {}
+    }
+  };
+
+  boot();
+  window.addEventListener("load", function () { if (!app) boot(); });
+})();
+</script>
+</body>
+</html>

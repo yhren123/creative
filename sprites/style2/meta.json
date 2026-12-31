@@ -1,0 +1,70 @@
+{
+  "style": "style2",
+  "width": 184,
+  "height": 245,
+  "anchors": {
+    "eye": [
+      87.5,
+      111.4
+    ],
+    "mouth": [
+      85.4,
+      128.2
+    ],
+    "head": [
+      88.3,
+      93.6
+    ],
+    "neck": [
+      88.9,
+      142.0
+    ],
+    "shoulder_r": [
+      57.3,
+      164.3
+    ],
+    "shoulder_l": [
+      119.6,
+      164.9
+    ],
+    "hip": [
+      88.9,
+      195.8
+    ],
+    "center": [
+      91.9,
+      122.5
+    ]
+  },
+  "groups": [
+    "01_back",
+    "02_ears",
+    "03_legs",
+    "04_body",
+    "05_hands",
+    "06_head",
+    "07_mouth",
+    "08_eyewhite",
+    "09_pupils",
+    "10_lash_brow",
+    "11_front"
+  ],
+  "head": [
+    "02_ears",
+    "06_head",
+    "07_mouth",
+    "08_eyewhite",
+    "09_pupils",
+    "10_lash_brow",
+    "11_front"
+  ],
+  "eyes": [
+    "08_eyewhite",
+    "09_pupils",
+    "10_lash_brow"
+  ],
+  "pupil_travel": [
+    2.18,
+    0.5
+  ]
+}

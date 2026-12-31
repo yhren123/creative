@@ -1,0 +1,4 @@
+PySide6>=6.5
+# Live2D 可选模块：装了这个才能渲染 Live2D 模型，没装只影响 Live2D 模型本身
+PySide6-WebEngine>=6.12
+# 网络请求（提醒助手 / DeepSeek）全部用标准库 urllib，不需要 requests

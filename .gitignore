@@ -1,0 +1,38 @@
+# 运行时生成
+config.json
+received/
+tasks.json
+
+# 换形象用的白底原图（自己的素材，不必入库）
+素材/
+
+# 虚拟环境
+.venv/
+
+# 打包产物
+build/
+dist/
+dist-share/
+*.spec
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 运行时生成（数据库、日志、个人记忆）
+*.db
+*.db-*
+prompt.db*
+
+# AI 工具本地目录与临时文件
+.workbuddy/
+_shots/
+_t_*.py
+
+# 表情/截图缓存
+preview_models.png
+
+# 本地备份 / 设计稿原文件
+*.bak-*
+*.bak.*
+*.psd

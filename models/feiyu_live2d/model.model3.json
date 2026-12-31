@@ -1,0 +1,89 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "model.moc3",
+		"Textures": [
+			"model.4096/texture_00.png",
+			"model.4096/texture_01.png",
+			"model.4096/texture_02.png",
+			"model.4096/texture_03.png",
+			"model.4096/texture_04.png"
+		],
+		"Physics": "model.physics3.json",
+		"DisplayInfo": "model.cdi3.json",
+		"Expressions": [
+			{
+				"Name": "微笑",
+				"File": "model.smile.exp3.json"
+			},
+			{
+				"Name": "悲伤",
+				"File": "model.sad.exp3.json"
+			},
+			{
+				"Name": "生气",
+				"File": "model.angry.exp3.json"
+			},
+			{
+				"Name": "惊讶",
+				"File": "model.surprised.exp3.json"
+			},
+			{
+				"Name": "害羞",
+				"File": "model.shy.exp3.json"
+			},
+			{
+				"Name": "困倦",
+				"File": "model.sleepy.exp3.json"
+			},
+			{
+				"Name": "阴沉",
+				"File": "model.gloom.exp3.json"
+			}
+		],
+		"Motions": {
+			"Idle": [
+				{
+					"File": "model.modifier_6d3333.motion3.json"
+				}
+			],
+			"Blink": [
+				{
+					"File": "model.modifier_6d3334.motion3.json"
+				}
+			],
+			"Nod": [
+				{
+					"File": "model.modifier_6d3335.motion3.json"
+				}
+			],
+			"Shake": [
+				{
+					"File": "model.modifier_6d3336.motion3.json"
+				}
+			],
+			"Talk": [
+				{
+					"File": "model.modifier_6d3337.motion3.json"
+				}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": [
+				"ParamMouthOpenY"
+			]
+		}
+	]
+}

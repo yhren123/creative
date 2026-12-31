@@ -1,0 +1,8 @@
+{
+  "id": "feiyu_live2d",
+  "label": "肥鱼 Live2D",
+  "kind": "live2d",
+  "entry": "model.model3.json",
+  "icon": "icon.png",
+  "canvas": {"width": 420, "height": 600}
+}
